@@ -8,10 +8,11 @@ public struct FInstancedStructContainer : IUStruct
 {
     public FStructFallback[]? Structs;
     public FPackageIndex[]? Types; // each item's struct type, as the container stores it
+    public byte Version; // the container's serialization version, InitialVersion (0) in every known file
 
     public FInstancedStructContainer(FAssetArchive Ar)
     {
-        var version = Ar.Read<EVersion>();
+        Version = (byte) Ar.Read<EVersion>();
 
         FPackageIndex[] Items = Ar.ReadArray(() => new FPackageIndex(Ar));
         Structs = new FStructFallback[Items.Length];
