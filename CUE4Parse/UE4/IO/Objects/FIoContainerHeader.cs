@@ -1,5 +1,7 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Exceptions;
+using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
@@ -137,6 +139,16 @@ namespace CUE4Parse.UE4.IO.Objects
             var storeEntriesSize = Ar.Read<int>();
             var storeEntriesEnd = Ar.Position + storeEntriesSize;
             storeEntries = Ar.ReadArray(packageIds.Length, () => new FFilePackageStoreEntry(Ar, Version));
+            // The entries are followed by their array views' data and nothing else, as Unreal's container writer lays
+            // them out; the views read it all, so the entries and that data fill the block exactly.
+            if (Version >= EIoContainerHeaderVersion.Initial)
+            {
+                long viewBytes = 0;
+                foreach (var entry in storeEntries)
+                    viewBytes += entry.ImportedPackages.Length * Unsafe.SizeOf<FPackageId>() + entry.ShaderMapHashes.Length * FSHAHash.SIZE;
+                if (Ar.Position + viewBytes != storeEntriesEnd)
+                    throw new ParserException(Ar, $"Package store entries and their arrays take {Ar.Position + viewBytes - (storeEntriesEnd - storeEntriesSize)} bytes, the header says {storeEntriesSize}");
+            }
             Ar.Position = storeEntriesEnd;
         }
     }
