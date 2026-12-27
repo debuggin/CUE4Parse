@@ -7,6 +7,7 @@ namespace CUE4Parse.UE4.Objects.StructUtils;
 public struct FInstancedStructContainer : IUStruct
 {
     public FStructFallback[]? Structs;
+    public FPackageIndex[]? Types; // each item's struct type, as the container stores it
 
     public FInstancedStructContainer(FAssetArchive Ar)
     {
@@ -14,6 +15,7 @@ public struct FInstancedStructContainer : IUStruct
 
         FPackageIndex[] Items = Ar.ReadArray(() => new FPackageIndex(Ar));
         Structs = new FStructFallback[Items.Length];
+        Types = Items;
         for (int index = 0; index < Items.Length; index++)
         {
             var item = Items[index];
