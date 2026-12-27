@@ -16,3 +16,16 @@ public class UNiagaraDataInterfaceTexture : UNiagaraDataInterface
             StreamData = Ar.ReadArray<byte>();
     }
 }
+
+// Serialized as the texture data interface is: its properties, then the stream data from the same Niagara version.
+public class UNiagaraDataInterfaceVirtualTexture : UNiagaraDataInterface
+{
+    public byte[] StreamData = [];
+
+    public override void Deserialize(FAssetArchive Ar, long validPos)
+    {
+        base.Deserialize(Ar, validPos);
+        if (FNiagaraCustomVersion.Get(Ar) >= FNiagaraCustomVersion.Type.TextureDataInterfaceUsesCustomSerialize)
+            StreamData = Ar.ReadArray<byte>();
+    }
+}
