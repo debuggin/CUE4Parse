@@ -12,6 +12,8 @@ public class UBodySetup : UBodySetupCore
     public FBodyInstance? DefaultInstance { get; private set; } // DefaultInstance.SetObjectType(ECC_PhysicsBody);
     public FGuid BodySetupGuid { get; private set; }
     public FFormatContainer? CookedFormatData { get; private set; }
+    public bool bCooked { get; private set; } // whether the cooked collision header follows
+    public bool bHasCookedCollisionData { get; private set; } // the cooker's flag that this body has cooked collision
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -22,13 +24,13 @@ public class UBodySetup : UBodySetupCore
 
         BodySetupGuid = Ar.Read<FGuid>();
 
-        var bCooked = Ar.Ver >= EUnrealEngineObjectUE4Version.ADD_COOKED_TO_BODY_SETUP && Ar.ReadBoolean();
+        bCooked = Ar.Ver >= EUnrealEngineObjectUE4Version.ADD_COOKED_TO_BODY_SETUP && Ar.ReadBoolean();
         if (!bCooked) return;
         if (Ar.Game is GAME_Aion2 && GetOrDefault<bool>("bNeverNeedsCookedCollisionData")) return;
         if (Ar.Game is GAME_Highguard) return;
         if (Ar.Ver >= EUnrealEngineObjectUE4Version.STORE_HASCOOKEDDATA_FOR_BODYSETUP)
         {
-            _ = Ar.ReadBoolean(); // bTemp
+            bHasCookedCollisionData = Ar.ReadBoolean(); // written through a local bTemp
         }
 
         CookedFormatData = new FFormatContainer(Ar);
