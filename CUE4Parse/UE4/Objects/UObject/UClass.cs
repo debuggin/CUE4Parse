@@ -43,9 +43,12 @@ public class UClass : UStruct
      */
     public FImplementedInterface[] Interfaces;
 
+    private bool _ashesPackage; // AshesOfCreation: read as that game, or carrying its SpatialGDKVer custom version (the 5.3 snapshots read as GAME_UE5_3)
+
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
+        _ashesPackage = Ar.Game is GAME_AshesOfCreation || Ar.CustomVer(new Core.Misc.FGuid(0x536043E7, 0x44593C7D, 0x752EB2B0, 0xDD1DD268)) >= 0;
 
         if (Ar.Game == GAME_AWayOut) Ar.Position += 4;
 
@@ -73,7 +76,7 @@ public class UClass : UStruct
 
     public Assets.Exports.UObject? ConstructObject(EObjectFlags flags)
     {
-        var type = ObjectTypeRegistry.Get(Name);
+        var type = this is UBlueprintGeneratedClass && _ashesPackage ? null : ObjectTypeRegistry.Get(Name); // AshesOfCreation: Skeleton_C is a Blueprint, not USkeleton
         if (type is null && this is UBlueprintGeneratedClass && flags.HasFlag(EObjectFlags.RF_ClassDefaultObject))
         {
             type = typeof(Assets.Exports.UObject);
