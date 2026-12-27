@@ -10,6 +10,7 @@ public class UFunction : UStruct
     public EFunctionFlags FunctionFlags;
     public FPackageIndex? EventGraphFunction; // UFunction
     public int EventGraphCallOffset;
+    public int SpatialGDKWord; // the int32 some games write after FunctionFlags (Ashes of Creation from SpatialGDKVer 2); the client discards it
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -38,7 +39,7 @@ public class UFunction : UStruct
         }
 
         FunctionFlags = Ar.Read<EFunctionFlags>();
-        if (Ar.Game is GAME_AshesOfCreation or GAME_RocketLeague || Ar.CustomVer(new Core.Misc.FGuid(0x536043E7, 0x44593C7D, 0x752EB2B0, 0xDD1DD268)) >= 2) Ar.Position += 4; // AshesOfCreation: SpatialGDKVer 2 and later
+        if (Ar.Game is GAME_AshesOfCreation or GAME_RocketLeague || Ar.CustomVer(new Core.Misc.FGuid(0x536043E7, 0x44593C7D, 0x752EB2B0, 0xDD1DD268)) >= 2) SpatialGDKWord = Ar.Read<int>(); // AshesOfCreation: SpatialGDKVer 2 and later
 
         // Replication info
         if (FunctionFlags.HasFlag(EFunctionFlags.FUNC_Net))
