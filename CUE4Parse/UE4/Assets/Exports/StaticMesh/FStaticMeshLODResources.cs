@@ -36,6 +36,8 @@ public class FStaticMeshLODResources
     public FWeightedRandomSampler[]? AreaWeightedSectionSamplers; // per section, triangles weighted by area for sampling
     public FWeightedRandomSampler? AreaWeightedSampler; // sections weighted by area for sampling
     public object? DistanceFieldData; // the LOD's mesh distance field: FDistanceFieldVolumeData5 from UE5, FDistanceFieldVolumeData before
+    public bool bIsAudioVisualDataStripped; // its strip flags strip the audio-visual data, so no buffers were serialized
+    public bool bIsLODCookedOut; // the cooker left this LOD out, so no buffers were serialized
     public bool SkipLod => VertexBuffer == null || IndexBuffer?.Buffer == null || PositionVertexBuffer == null;
 
     public enum EClassDataStripFlag : byte
@@ -53,6 +55,7 @@ public class FStaticMeshLODResources
     public FStaticMeshLODResources(FArchive Ar)
     {
         var stripDataFlags = new FStripDataFlags(Ar);
+        bIsAudioVisualDataStripped = stripDataFlags.IsAudioVisualDataStripped();
 
         if (Ar.Game == GAME_APBReloaded)
         {
@@ -96,7 +99,7 @@ public class FStaticMeshLODResources
 
         if (Ar.Game is GAME_ArenaBreakoutMobile) Ar.SkipFixedArray(28);
 
-        var bIsLODCookedOut = false;
+        bIsLODCookedOut = false;
         if (Ar.Game != GAME_Splitgate)
             bIsLODCookedOut = Ar.ReadBoolean();
         var bInlined = Ar.ReadBoolean() || Ar.Game == GAME_RogueCompany;
