@@ -63,6 +63,7 @@ namespace CUE4Parse.UE4.IO.Objects
         private const int Signature = 0x496f436e;
         public readonly EIoContainerHeaderVersion Version;
         public readonly FIoContainerId ContainerId;
+        public readonly uint PackageCount; // the container's own package count, written before OptionalSegmentPackages
 
         public FPackageId[] PackageIds;
         public FFilePackageStoreEntry[] StoreEntries;
@@ -90,7 +91,7 @@ namespace CUE4Parse.UE4.IO.Objects
             }
 
             ContainerId = Ar.Read<FIoContainerId>();
-            var packageCount = Version < EIoContainerHeaderVersion.OptionalSegmentPackages ? Ar.Read<uint>() : 0;
+            PackageCount = Version < EIoContainerHeaderVersion.OptionalSegmentPackages ? Ar.Read<uint>() : 0;
             if (Version == EIoContainerHeaderVersion.BeforeVersionWasAdded)
             {
                 var namesSize = Ar.Read<int>();
