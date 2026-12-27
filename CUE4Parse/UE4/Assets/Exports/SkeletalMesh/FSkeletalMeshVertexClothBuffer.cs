@@ -7,13 +7,14 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 public class FSkeletalMeshVertexClothBuffer
 {
     public readonly FClothBufferIndexMapping[]? ClothIndexMapping;
+    public readonly FMeshToMeshVertData[]? VertexData; // each render vertex's binding to the cloth simulation mesh
 
     public FSkeletalMeshVertexClothBuffer(FArchive Ar)
     {
         var stripDataFlags = new FStripDataFlags(Ar, FPackageFileVersion.CreateUE4Version(EUnrealEngineObjectUE4Version.STATIC_SKELETAL_MESH_SERIALIZATION_FIX));
         if (stripDataFlags.IsAudioVisualDataStripped()) return;
 
-        Ar.SkipBulkArrayData(); // FSkeletalMeshVertexDataInterface
+        VertexData = Ar.ReadBulkArray(() => new FMeshToMeshVertData(Ar)); // FSkeletalMeshVertexDataInterface
         if (FSkeletalMeshCustomVersion.Get(Ar) >= FSkeletalMeshCustomVersion.Type.CompactClothVertexBuffer)
         {
             ClothIndexMapping = Ar.ReadArray(() => new FClothBufferIndexMapping(Ar));
