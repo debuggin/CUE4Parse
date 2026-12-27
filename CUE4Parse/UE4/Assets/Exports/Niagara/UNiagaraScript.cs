@@ -6,6 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Niagara;
 public class UNiagaraScript : UNiagaraScriptBase
 {
     public FNiagaraShaderScript[]? LoadedScriptResources;
+    public byte[]? ScriptResourceData; // the shader script resources, kept as written when ReadShaderMaps is off
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -27,7 +28,7 @@ public class UNiagaraScript : UNiagaraScriptBase
         }
         else
         {
-            Ar.Position = validPos;
+            ScriptResourceData = Ar.ReadBytes((int) (validPos - Ar.Position));
         }
     }
 }
