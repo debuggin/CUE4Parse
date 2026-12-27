@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Readers;
 
 namespace CUE4Parse.UE4.IO.Objects;
@@ -8,7 +9,7 @@ public class FFilePackageStoreEntry
     public int ExportCount;
     public int ExportBundleCount;
     public FPackageId[] ImportedPackages;
-    //public FSHAHash[] ShaderMapHashes;
+    public FSHAHash[] ShaderMapHashes = []; // the shader maps the package's materials use, by hash, as its container lists them
 
     public FFilePackageStoreEntry(FArchive Ar, EIoContainerHeaderVersion version)
     {
@@ -30,8 +31,7 @@ public class FFilePackageStoreEntry
             }
 
             ImportedPackages = ReadCArrayView<FPackageId>(Ar);
-            Ar.Position += 8;
-            //ShaderMapHashes = ReadCArrayView(Ar, () => new FSHAHash(Ar));
+            ShaderMapHashes = ReadCArrayView<FSHAHash>(Ar);
         }
         else if (Ar.Game is GAME_eFootball)
         {
