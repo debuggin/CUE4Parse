@@ -19,6 +19,7 @@ public readonly struct FExportMapEntry
     public readonly ulong PublicExportHash; // uint32 ExportHash in EarlyAccess
     public readonly EObjectFlags ObjectFlags;
     public readonly byte FilterFlags; // EExportFilterFlags: client/server flags
+    public readonly byte[] Padding; // the entry's tail up to its fixed size: Unreal's Pad[3] after FilterFlags
 
     public FExportMapEntry(FArchive Ar)
     {
@@ -34,6 +35,6 @@ public readonly struct FExportMapEntry
         PublicExportHash = Ar.Game is GAME_UE5_EA_Legacy or GAME_TheMatrixAwakens ? Ar.Read<uint>() : Ar.Game >= GAME_UE5_0 ? Ar.Read<ulong>() : 0;
         ObjectFlags = Ar.Read<EObjectFlags>();
         FilterFlags = Ar.Read<byte>();
-        Ar.Position = start + Size;
+        Padding = Ar.ReadBytes((int) (start + Size - Ar.Position));
     }
 }
