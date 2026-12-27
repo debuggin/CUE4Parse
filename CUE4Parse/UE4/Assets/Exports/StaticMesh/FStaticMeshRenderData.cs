@@ -23,6 +23,7 @@ public class FStaticMeshRenderData
     public byte NumInlinedLODs; // how many of the LODs are inlined in the package rather than streamed
     public bool bHasRayTracingProxy;
     public FStaticMeshRayTracingProxy? RayTracingProxy; // the separate mesh used for ray tracing
+    public FStripDataFlags? CookedCookerStripFlags; // the last strip flags: they say whether collision data for a cooked cooker follows
 
     public FStaticMeshRenderData() { }
 
@@ -218,7 +219,7 @@ public class FStaticMeshRenderData
             }
         }
 
-        if (Ar.Game >= GAME_UE5_4) _ = new FStripDataFlags(Ar);
+        if (Ar.Game >= GAME_UE5_4) CookedCookerStripFlags = new FStripDataFlags(Ar);
     }
 
     private void SerializeInlineDataRepresentations(FAssetArchive Ar)
