@@ -38,7 +38,7 @@ public class UFunction : UStruct
         }
 
         FunctionFlags = Ar.Read<EFunctionFlags>();
-        if (Ar.Game is GAME_AshesOfCreation or GAME_RocketLeague) Ar.Position += 4;
+        if (Ar.Game is GAME_AshesOfCreation or GAME_RocketLeague || Ar.CustomVer(new Core.Misc.FGuid(0x536043E7, 0x44593C7D, 0x752EB2B0, 0xDD1DD268)) >= 2) Ar.Position += 4; // AshesOfCreation: SpatialGDKVer 2 and later
 
         // Replication info
         if (FunctionFlags.HasFlag(EFunctionFlags.FUNC_Net))

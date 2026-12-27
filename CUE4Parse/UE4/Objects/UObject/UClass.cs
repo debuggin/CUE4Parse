@@ -52,7 +52,7 @@ public class UClass : UStruct
         FuncMap = Ar.ReadMap(Ar.ReadFName, () => new FPackageIndex(Ar));
         ClassFlags = Ar.Read<EClassFlags>();
 
-        if (Ar.Game is GAME_StarWarsJediFallenOrder or GAME_StarWarsJediSurvivor or GAME_AshesOfCreation) Ar.Position += 4;
+        if (Ar.Game is GAME_StarWarsJediFallenOrder or GAME_StarWarsJediSurvivor or GAME_AshesOfCreation || Ar.CustomVer(new Core.Misc.FGuid(0x536043E7, 0x44593C7D, 0x752EB2B0, 0xDD1DD268)) >= 0) Ar.Position += 4; // AshesOfCreation: SpatialGDKVer, written when the archive has that custom version
 
         ClassWithin = new FPackageIndex(Ar);
         ClassConfigName = Ar.ReadFName();
