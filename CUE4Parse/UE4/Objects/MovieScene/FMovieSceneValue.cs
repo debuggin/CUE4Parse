@@ -10,6 +10,7 @@ public readonly struct FMovieSceneValue<T> : IUStruct
     public readonly FMovieSceneTangentData Tangent;
     public readonly ERichCurveInterpMode InterpMode;
     public readonly ERichCurveTangentMode TangentMode;
+    public readonly byte[]? Padding; // the struct's trailing alignment bytes, written from memory as they were
 
     public FMovieSceneValue(FAssetArchive Ar, T value, bool compact = false)
     {
@@ -28,14 +29,14 @@ public readonly struct FMovieSceneValue<T> : IUStruct
                 Tangent = new FMovieSceneTangentData(Ar.Read<float>(), Ar.Read<float>(), Ar.Read<float>(), Ar.Read<float>(), Ar.Read<ERichCurveTangentWeightMode>());
                 InterpMode = Ar.Read<ERichCurveInterpMode>();
                 TangentMode = Ar.Read<ERichCurveTangentMode>();
-                Ar.Position += 1; // Padding
+                Padding = Ar.ReadBytes(1);
             }
             else
             {
                 Tangent = new FMovieSceneTangentData(Ar);
                 InterpMode = Ar.Read<ERichCurveInterpMode>();
                 TangentMode = Ar.Read<ERichCurveTangentMode>();
-                Ar.Position += 2; // Padding
+                Padding = Ar.ReadBytes(2);
             }
         }
     }

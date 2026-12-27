@@ -11,6 +11,7 @@ public readonly struct FMovieSceneTangentData : IUStruct
     public readonly float ArriveTangentWeight;
     public readonly float LeaveTangentWeight;
     public readonly ERichCurveTangentWeightMode TangentWeightMode;
+    public readonly byte[]? Padding; // the struct's trailing alignment bytes, written from memory as they were
 
     public FMovieSceneTangentData(FAssetArchive Ar)
     {
@@ -27,7 +28,7 @@ public readonly struct FMovieSceneTangentData : IUStruct
             ArriveTangentWeight = Ar.Read<float>();
             LeaveTangentWeight = Ar.Read<float>();
             TangentWeightMode = Ar.Read<ERichCurveTangentWeightMode>();
-            Ar.Position += 3; // Padding
+            Padding = Ar.ReadBytes(3);
         }
     }
 
