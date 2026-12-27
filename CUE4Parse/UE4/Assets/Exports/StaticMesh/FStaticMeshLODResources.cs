@@ -30,6 +30,9 @@ public class FStaticMeshLODResources
     public uint SerializedBuffersSize; // FStaticMeshBuffersSize: the cooker's size of this LOD's buffers
     public uint DepthOnlyIBSize; // and of its depth-only index buffer
     public uint ReversedIBsSize; // and of its reversed index buffers
+    public bool bHasRayTracingGeometry; // written as a 32-bit bool before the inlined buffers
+    public uint[]? RayTracingGeometryOfflineDataHeader; // the cooked ray tracing geometry's header, six uint32
+    public byte[]? RayTracingGeometryData; // the cooked ray tracing geometry that header describes
     public bool SkipLod => VertexBuffer == null || IndexBuffer?.Buffer == null || PositionVertexBuffer == null;
 
     public enum EClassDataStripFlag : byte
@@ -99,7 +102,7 @@ public class FStaticMeshLODResources
 
         if (!stripDataFlags.IsAudioVisualDataStripped() && !bIsLODCookedOut)
         {
-            if (Ar.Game >= GAME_UE5_5 || Ar.Game == GAME_MetalGearSolidDelta) Ar.Position += 4; // bHasRayTracingGeometry
+            if (Ar.Game >= GAME_UE5_5 || Ar.Game == GAME_MetalGearSolidDelta) bHasRayTracingGeometry = Ar.ReadBoolean();
 
             if (bInlined)
             {
@@ -382,9 +385,9 @@ public class FStaticMeshLODResources
         if (Ar.Versions["StaticMesh.HasRayTracingGeometry"] && !stripDataFlags.IsClassDataStripped((byte) EClassDataStripFlag.CDSF_RayTracingResources))
         {
             if (Ar.Game >= GAME_UE5_6)
-                Ar.Position += 6 * sizeof(uint); // RawDataHeader = 6x uint32
+                RayTracingGeometryOfflineDataHeader = Ar.ReadArray<uint>(6); // RawDataHeader = 6x uint32
 
-            Ar.SkipBulkArrayData(); // rayTracingGeometry
+            RayTracingGeometryData = Ar.ReadBulkArray<byte>();
         }
 
         // https://github.com/EpicGames/UnrealEngine/blob/4.27/Engine/Source/Runtime/Engine/Private/StaticMesh.cpp#L547
