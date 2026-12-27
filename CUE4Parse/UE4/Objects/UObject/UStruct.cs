@@ -14,6 +14,7 @@ public class UStruct : UField
     public FPackageIndex[] Children;
     public FField[] ChildProperties;
     public KismetExpression[] ScriptBytecode;
+    public byte[]? ScriptData; // the script bytecode as written, kept when ReadScriptData is off
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -81,7 +82,7 @@ public class UStruct : UField
         }
         else
         {
-            Ar.Position += serializedScriptSize;
+            ScriptData = Ar.ReadBytes(serializedScriptSize);
         }
     }
 
