@@ -67,6 +67,7 @@ public class FIoStoreTocHeader
     private readonly ulong[] _reserved9;
 
     internal ulong[] CustomGameData;
+    public readonly uint Reserved7; // the reserved word before the game-defined words, in tables older than 6.0
 
     public FIoStoreTocHeader(FArchive Ar)
     {
@@ -101,7 +102,7 @@ public class FIoStoreTocHeader
         TocChunksWithoutPerfectHashCount = Ar.Read<uint>();
         if (Ar.Game < GAME_UE6_0)
         {
-            Ar.Position += sizeof(uint); // _reserved7
+            Reserved7 = Ar.Read<uint>();
             CustomGameData = Ar.ReadArray<ulong>(5); // _reserved8
         }
         else
