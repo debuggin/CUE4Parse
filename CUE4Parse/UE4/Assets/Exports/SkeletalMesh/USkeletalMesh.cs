@@ -25,6 +25,7 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
     public byte NumInlinedLODs { get; private set; } // how many of the LODs are inlined in the package rather than streamed
     public byte NumNonOptionalLODs { get; private set; } // how many of the LODs are not optional
     public FPackageIndex? BodySetup { get; private set; } // the per-poly collision body, written when bEnablePerPolyCollision
+    public FPackageIndex[]? DummyObjs { get; private set; } // an object array the engine still writes for compatibility
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -293,7 +294,7 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
                 break;
             case >= GAME_UE4_0:
                 if (Ar.Game is GAME_MonsterHunterOutlanders) Ar.Position += 8;
-                _ = Ar.ReadArray(() => new FPackageIndex(Ar)); // dummyObjs
+                DummyObjs = Ar.ReadArray(() => new FPackageIndex(Ar));
                 break;
         }
 
