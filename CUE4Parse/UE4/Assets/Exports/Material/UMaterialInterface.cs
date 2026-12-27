@@ -25,6 +25,7 @@ public class UMaterialInterface : UUnrealMaterial
     public FStructFallback? CachedExpressionData;
     public FMaterialTextureInfo[] TextureStreamingData = Array.Empty<FMaterialTextureInfo>();
     public List<FMaterialResource>? LoadedMaterialResources { get; private set; }
+    public byte[]? InlineShaderMapData; // the inline shader maps, kept as written when ReadShaderMaps is off
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

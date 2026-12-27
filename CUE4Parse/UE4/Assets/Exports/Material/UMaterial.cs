@@ -95,7 +95,7 @@ public class UMaterial : UMaterialInterface
             }
             else
             {
-                Ar.Position = validPos;
+                InlineShaderMapData = Ar.ReadBytes((int) (validPos - Ar.Position));
             }
         }
     }
