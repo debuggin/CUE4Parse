@@ -497,7 +497,7 @@ public sealed class IoPackage : AbstractUePackage
                 obj.Outer = ResolveObjectIndex(realm, export.OuterIndex) as ResolvedExportObject;
                 obj.Outer ??= new ResolvedPackageObject(this);
                 obj.Super = ResolveObjectIndex(realm, export.SuperIndex) as ResolvedExportObject;
-                obj.Template = ResolveObjectIndex(realm, export.TemplateIndex) as ResolvedExportObject;
+                obj.Template = ResolveObjectIndex(realm, export.TemplateIndex);
                 obj.Flags |= export.ObjectFlags; // We give loaded objects the RF_WasLoaded flag in ConstructObject, so don't remove it again in here
 
                 // Serialize
