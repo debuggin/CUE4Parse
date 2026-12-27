@@ -362,6 +362,22 @@ public class UObject : AbstractPropertyHolder
             throw new ParserException(Ar, "Missing prop mappings for type " + type);
         }
 
+        DeserializePropertiesUnversioned(properties, Ar, header, propMappings);
+    }
+
+    // The same read against a schema the caller builds, for a struct that exists only at load time (a property bag's).
+    internal static void DeserializePropertiesUnversioned(List<FPropertyTag> properties, FAssetArchive Ar, Struct propMappings)
+    {
+        var header = new FUnversionedHeader(Ar);
+        if (!header.HasValues)
+            return;
+        DeserializePropertiesUnversioned(properties, Ar, header, propMappings);
+    }
+
+    private static void DeserializePropertiesUnversioned(List<FPropertyTag> properties, FAssetArchive Ar, FUnversionedHeader header, Struct propMappings)
+    {
+        var type = propMappings.Name;
+
         using var it = new FIterator(header);
         do
         {
