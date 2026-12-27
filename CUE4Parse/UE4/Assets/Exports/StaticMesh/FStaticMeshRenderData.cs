@@ -118,11 +118,11 @@ public class FStaticMeshRenderData
                     {
                         if (Ar.Game is >= GAME_UE5_0 or GAME_TerminullBrigade or GAME_WutheringWaves)
                         {
-                            _ = new FDistanceFieldVolumeData5(Ar);
+                            LODs[i].DistanceFieldData = new FDistanceFieldVolumeData5(Ar);
                         }
                         else
                         {
-                            _ = new FDistanceFieldVolumeData(Ar);
+                            LODs[i].DistanceFieldData = new FDistanceFieldVolumeData(Ar);
                         }
                     }
 

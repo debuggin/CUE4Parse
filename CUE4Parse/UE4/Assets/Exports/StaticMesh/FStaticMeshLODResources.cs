@@ -35,6 +35,7 @@ public class FStaticMeshLODResources
     public byte[]? RayTracingGeometryData; // the cooked ray tracing geometry that header describes
     public FWeightedRandomSampler[]? AreaWeightedSectionSamplers; // per section, triangles weighted by area for sampling
     public FWeightedRandomSampler? AreaWeightedSampler; // sections weighted by area for sampling
+    public object? DistanceFieldData; // the LOD's mesh distance field: FDistanceFieldVolumeData5 from UE5, FDistanceFieldVolumeData before
     public bool SkipLod => VertexBuffer == null || IndexBuffer?.Buffer == null || PositionVertexBuffer == null;
 
     public enum EClassDataStripFlag : byte
