@@ -1,6 +1,7 @@
 using CUE4Parse.GameTypes.AoC.Objects;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.StructUtils;
+using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 
@@ -13,6 +14,7 @@ public class FInstancedStruct : IUStruct
     [Obsolete("Deprecated, please use ScriptStruct field", true)]
     public IUStruct? NonConstIUSturct => ScriptStruct?.StructType;
     public readonly FScriptStruct? ScriptStruct;
+    public readonly FPackageIndex? StructType; // the instanced struct's type as written, kept even when its value reads as a fallback
 
     public FInstancedStruct(FAssetArchive Ar)
     {
@@ -34,7 +36,7 @@ public class FInstancedStruct : IUStruct
         {
             GAME_VEIN => new FScriptStruct(new FRawStruct<string>(Ar.ReadFString)),
             GAME_AshesOfCreation when Ar is FAoCDBCReader AoCReader => AoCReader.ReadInstancedStruct(),
-            _ => FScriptStruct.ReadInstancedStruct(Ar)
+            _ => FScriptStruct.ReadInstancedStruct(Ar, StructType = new FPackageIndex(Ar))
         };
     }
 }
