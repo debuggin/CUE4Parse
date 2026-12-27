@@ -53,11 +53,19 @@ namespace CUE4Parse.ACL
 
         public TracksHeader GetTracksHeader() => Marshal.PtrToStructure<TracksHeader>(Handle + Marshal.SizeOf<RawBufferHeader>());
         public void SetDefaultScale(uint scale) => nTracksHeader_SetDefaultScale(Handle + Marshal.SizeOf<RawBufferHeader>(), scale);
+        public bool IsTransform() => nTracksHeader_IsTransform(Handle + Marshal.SizeOf<RawBufferHeader>());
+        public bool HasDatabase() => nTracksHeader_HasDatabase(Handle + Marshal.SizeOf<RawBufferHeader>());
 
         [DllImport(LIB_NAME)]
         private static extern IntPtr nCompressedTracks_IsValid(IntPtr handle, bool checkHash);
 
         [DllImport(LIB_NAME)]
         private static extern IntPtr nTracksHeader_SetDefaultScale(IntPtr handle, uint scale);
+
+        [DllImport(LIB_NAME)]
+        private static extern bool nTracksHeader_IsTransform(IntPtr handle);
+
+        [DllImport(LIB_NAME)]
+        private static extern bool nTracksHeader_HasDatabase(IntPtr handle);
     }
 }
