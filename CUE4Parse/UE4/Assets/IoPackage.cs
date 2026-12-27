@@ -39,6 +39,7 @@ public sealed class IoPackage : AbstractUePackage
     public readonly FPackageObjectIndex[] ImportMap;
     public readonly FExportMapEntry[] ExportMap;
     public readonly FBulkDataMapEntry[] BulkDataMap;
+    public readonly byte[] BulkDataMapPadding; // the padding written before the bulk data map, aligning it
     public readonly Lazy<IoPackage?[]> ImportedPackages;
     public readonly Lazy<IPackage?[][]> ImportedPackagesAllVersions;
 
@@ -119,6 +120,7 @@ public sealed class IoPackage : AbstractUePackage
         ImportMap = baseRealm.ImportMap;
         ExportMap = baseRealm.ExportMap;
         BulkDataMap = baseRealm.BulkDataMap;
+        BulkDataMapPadding = baseRealm.BulkDataMapPadding;
         ImportedPublicExportHashes = baseRealm.ImportedPublicExportHashes;
         ImportedPackages = baseRealm.ImportedPackages;
         ImportedPackagesAllVersions = baseRealm.ImportedPackagesAllVersions;
@@ -208,7 +210,7 @@ public sealed class IoPackage : AbstractUePackage
                 if (uassetAr.Game >= GAME_UE5_4)
                 {
                     var pad = uassetAr.Read<ulong>(); // pad
-                    _ = uassetAr.ReadArray<byte>((int) pad);
+                    realm.BulkDataMapPadding = uassetAr.ReadArray<byte>((int) pad);
                 }
 
                 var bulkDataMapSize = uassetAr.Read<long>();
@@ -751,6 +753,7 @@ public sealed class IoPackage : AbstractUePackage
         public FPackageObjectIndex[] ImportMap = null!;
         public FExportMapEntry[] ExportMap = null!;
         public FBulkDataMapEntry[] BulkDataMap = null!;
+        public byte[] BulkDataMapPadding = [];
         public ulong[]? ImportedPublicExportHashes;
         public FPackageId[] ImportedPackageIds = [];
         public FExportBundleHeader[]? ExportBundleHeaders;
