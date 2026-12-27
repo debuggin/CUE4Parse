@@ -1,4 +1,7 @@
+using System;
 using System.Runtime.InteropServices;
+using CUE4Parse.Compression;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.IO.Objects;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Readers;
@@ -35,6 +38,37 @@ public class FIoStoreShaderCodeArchive : FRHIShaderLibrary
         ShaderEntries = Ar.ReadArray<FIoStoreShaderCodeEntry>();
         ShaderGroupEntries = Ar.ReadArray<FIoStoreShaderGroupEntry>();
         ShaderIndices = Ar.ReadArray<uint>();
+    }
+
+    /** A shader group's chunk holds its shaders back to back, compressed as one block with the library's shader
+      * compression format (Oodle unless the project changed it), or stored as is when compressing saved nothing. */
+    public byte[] DecompressShaderGroup(int groupIndex, byte[] groupChunk, CompressionMethod method = CompressionMethod.Oodle)
+    {
+        var group = ShaderGroupEntries[groupIndex];
+        if (groupChunk.Length == group.UncompressedSize)
+            return groupChunk;
+        if (groupChunk.Length != group.CompressedSize)
+            throw new ParserException($"Shader group {groupIndex} chunk is {groupChunk.Length} bytes, expected {group.CompressedSize} compressed or {group.UncompressedSize} uncompressed");
+        return Compression.Compression.Decompress(groupChunk, (int) group.UncompressedSize, method);
+    }
+
+    /** One shader's code in its decompressed group: from its offset to the next offset of a shader in the same group,
+      * or to the group's end. */
+    public ArraySegment<byte> GetShaderCode(int shaderIndex, byte[] uncompressedGroup)
+    {
+        var entry = ShaderEntries[shaderIndex];
+        var group = ShaderGroupEntries[entry.ShaderGroupIndex];
+        var start = entry.UncompressedOffsetInGroup;
+        var end = group.UncompressedSize;
+        for (var i = 0u; i < group.NumShaders; i++)
+        {
+            var offset = ShaderEntries[ShaderIndices[group.ShaderIndicesOffset + i]].UncompressedOffsetInGroup;
+            if (offset > start && offset < end)
+                end = offset;
+        }
+        if (end > uncompressedGroup.Length)
+            throw new ParserException($"Shader {shaderIndex} ends at {end}, past its group's {uncompressedGroup.Length} bytes");
+        return new ArraySegment<byte>(uncompressedGroup, (int) start, (int) (end - start));
     }
 }
 
