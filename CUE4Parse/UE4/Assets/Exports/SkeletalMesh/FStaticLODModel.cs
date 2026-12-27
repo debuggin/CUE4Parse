@@ -41,6 +41,7 @@ public class FStaticLODModel
     public FMultisizeIndexContainer AdjacencyIndexBuffer;
     public FSkeletalMeshVertexClothBuffer ClothVertexBuffer;
     public FSkeletalMeshHalfEdgeBuffer HalfEdgeBuffer;
+    public FSkinWeightProfilesData? SkinWeightProfilesData; // the alternative skin weights each named profile overrides
     public bool SkipLod => Indices?.Buffer == null || Indices.Buffer.Length < 1;
     // Game specific data
     public object? AdditionalBuffer;
@@ -569,7 +570,7 @@ public class FStaticLODModel
 
         if (Ar.Game >= GAME_UE4_23)
         {
-            var skinWeightProfilesData = new FSkinWeightProfilesData(Ar);
+            SkinWeightProfilesData = new FSkinWeightProfilesData(Ar);
         }
     }
 
@@ -617,7 +618,7 @@ public class FStaticLODModel
             _ = new FMultisizeIndexContainer(Ar);
         }
 
-        var skinWeightProfilesData = new FSkinWeightProfilesData(Ar);
+        SkinWeightProfilesData = new FSkinWeightProfilesData(Ar);
 
         if (Ar.Versions["SkeletalMesh.HasRayTracingData"])
         {
