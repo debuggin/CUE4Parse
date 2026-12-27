@@ -67,6 +67,7 @@ public readonly struct FVirtualTextureTileOffsetData : IUStruct
 
 public class FVirtualTextureBuiltData
 {
+    public readonly bool bCooked; // written first; the cooked layout is read either way
     public readonly uint NumLayers;
     public readonly uint NumMips;
     public readonly uint Width; // Width of the texture in pixels. Note the physical width may be larger due to tiling
@@ -88,7 +89,7 @@ public class FVirtualTextureBuiltData
 
     public FVirtualTextureBuiltData(FAssetArchive Ar)
     {
-        var bCooked = Ar.ReadBoolean();
+        bCooked = Ar.ReadBoolean();
 
         NumLayers = Ar.Read<uint>();
         Debug.Assert(NumLayers <= 8u); // VIRTUALTEXTURE_DATA_MAXLAYERS
