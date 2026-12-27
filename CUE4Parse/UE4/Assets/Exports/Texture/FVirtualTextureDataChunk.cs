@@ -26,13 +26,14 @@ namespace CUE4Parse.UE4.Assets.Exports.Texture
         public readonly uint CodecPayloadSize;
         public readonly uint[] CodecPayloadOffset;
         public readonly EVirtualTextureCodec[] CodecType;
+        public readonly FSHAHash? BulkDataHash; // the chunk's bulk data hash, from UE5
 
         public FVirtualTextureDataChunk(FAssetArchive Ar, uint numLayers)
         {
             CodecType = new EVirtualTextureCodec[numLayers];
             CodecPayloadOffset = new uint[numLayers];
             if (Ar.Game >= GAME_UE5_0 || Ar.Game == GAME_WutheringWaves)
-                Ar.Position += FSHAHash.SIZE; // var bulkDataHash = new FSHAHash(Ar);
+                BulkDataHash = new FSHAHash(Ar);
 
             SizeInBytes = Ar.Read<uint>();
             CodecPayloadSize = Ar.Read<uint>();
