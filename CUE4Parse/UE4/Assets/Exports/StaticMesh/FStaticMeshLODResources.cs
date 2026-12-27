@@ -27,6 +27,9 @@ public class FStaticMeshLODResources
     public FRawStaticIndexBuffer? ReversedDepthOnlyIndexBuffer { get; private set; }
     public FRawStaticIndexBuffer? WireframeIndexBuffer { get; private set; }
     public FRawStaticIndexBuffer? AdjacencyIndexBuffer { get; private set; }
+    public uint SerializedBuffersSize; // FStaticMeshBuffersSize: the cooker's size of this LOD's buffers
+    public uint DepthOnlyIBSize; // and of its depth-only index buffer
+    public uint ReversedIBsSize; // and of its reversed index buffers
     public bool SkipLod => VertexBuffer == null || IndexBuffer?.Buffer == null || PositionVertexBuffer == null;
 
     public enum EClassDataStripFlag : byte
@@ -171,10 +174,9 @@ public class FStaticMeshLODResources
             }
 
             // FStaticMeshBuffersSize
-            // uint32 SerializedBuffersSize = 0;
-            // uint32 DepthOnlyIBSize       = 0;
-            // uint32 ReversedIBsSize       = 0;
-            Ar.Position += 12;
+            SerializedBuffersSize = Ar.Read<uint>();
+            DepthOnlyIBSize = Ar.Read<uint>();
+            ReversedIBsSize = Ar.Read<uint>();
 
             if (Ar.Game is GAME_StarWarsJediSurvivor or GAME_TheFinals or GAME_TheFinalsTencent or GAME_ArcRaiders) Ar.Position += 4;
             if (Ar.Game is GAME_NeedForSpeedMobile)
