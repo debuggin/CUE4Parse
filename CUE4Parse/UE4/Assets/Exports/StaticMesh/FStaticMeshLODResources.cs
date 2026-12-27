@@ -33,6 +33,8 @@ public class FStaticMeshLODResources
     public bool bHasRayTracingGeometry; // written as a 32-bit bool before the inlined buffers
     public uint[]? RayTracingGeometryOfflineDataHeader; // the cooked ray tracing geometry's header, six uint32
     public byte[]? RayTracingGeometryData; // the cooked ray tracing geometry that header describes
+    public FWeightedRandomSampler[]? AreaWeightedSectionSamplers; // per section, triangles weighted by area for sampling
+    public FWeightedRandomSampler? AreaWeightedSampler; // sections weighted by area for sampling
     public bool SkipLod => VertexBuffer == null || IndexBuffer?.Buffer == null || PositionVertexBuffer == null;
 
     public enum EClassDataStripFlag : byte
@@ -391,7 +393,7 @@ public class FStaticMeshLODResources
         }
 
         // https://github.com/EpicGames/UnrealEngine/blob/4.27/Engine/Source/Runtime/Engine/Private/StaticMesh.cpp#L547
-        _ = Ar.ReadArray(Sections.Length, () => new FWeightedRandomSampler(Ar)); // areaWeightedSectionSamplers
-        _ = new FWeightedRandomSampler(Ar); // areaWeightedSampler
+        AreaWeightedSectionSamplers = Ar.ReadArray(Sections.Length, () => new FWeightedRandomSampler(Ar));
+        AreaWeightedSampler = new FWeightedRandomSampler(Ar);
     }
 }
