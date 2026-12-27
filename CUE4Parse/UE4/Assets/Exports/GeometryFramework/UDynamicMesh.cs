@@ -6,6 +6,8 @@ namespace CUE4Parse.UE4.Assets.Exports.GeometryFramework;
 
 public class UDynamicMesh : UObject
 {
+    public FDynamicMesh3SerializationOptions? SerializationOptions; // how the mesh that follows was written; the mesh itself is not decoded
+
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
@@ -17,7 +19,7 @@ public class UDynamicMesh : UObject
         }
         else
         {
-            var options = new FDynamicMesh3SerializationOptions(Ar);
+            SerializationOptions = new FDynamicMesh3SerializationOptions(Ar);
             //Mesh = new FDynamicMesh3(Ar);
         }
     }
