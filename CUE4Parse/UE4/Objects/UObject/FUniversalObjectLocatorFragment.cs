@@ -6,11 +6,12 @@ namespace CUE4Parse.UE4.Objects.UObject;
 
 public struct FUniversalObjectLocatorFragment: IUStruct
 {
+    public FName FragmentTypeID;
     public FStructFallback? FragmentStruct;
 
     public FUniversalObjectLocatorFragment(FAssetArchive Ar)
     {
-        var FragmentTypeID = Ar.ReadFName();
+        FragmentTypeID = Ar.ReadFName();
         if (FragmentTypeID.IsNone) return;
 
         if (FragmentTypeRegistry.TryGetValue(FragmentTypeID.Text, out var structType))
