@@ -10,6 +10,7 @@ public class FSkinWeightVertexBuffer
     private const int _NUM_INFLUENCES_UE4 = 4;
 
     public FSkinWeightInfo[] Weights;
+    public int NumLookupVertices; // the lookup vertex buffer's own vertex count, written before its data
 
     public FSkinWeightVertexBuffer()
     {
@@ -93,7 +94,7 @@ public class FSkinWeightVertexBuffer
             uint[] LookupData = [];
 
             var lookupStripFlags = new FStripDataFlags(Ar);
-            var numLookupVertices = Ar.Read<int>();
+            NumLookupVertices = Ar.Read<int>();
 
             if (!lookupStripFlags.IsAudioVisualDataStripped())
             {
