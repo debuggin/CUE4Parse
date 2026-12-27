@@ -1039,6 +1039,22 @@ public class UScriptSetConverter : JsonConverter<UScriptSet>
 {
     public override void WriteJson(JsonWriter writer, UScriptSet value, JsonSerializer serializer)
     {
+        // A set that removes elements from its archetype's set writes them beside its elements; every other set keeps
+        // the plain element array.
+        var removes = value.ElementsToRemove.Length > 0;
+        if (removes)
+        {
+            writer.WriteStartObject();
+            writer.WritePropertyName("ElementsToRemove");
+            writer.WriteStartArray();
+            foreach (var element in value.ElementsToRemove)
+            {
+                serializer.Serialize(writer, element);
+            }
+            writer.WriteEndArray();
+            writer.WritePropertyName("Elements");
+        }
+
         writer.WriteStartArray();
 
         foreach (var property in value.Properties)
@@ -1047,6 +1063,8 @@ public class UScriptSetConverter : JsonConverter<UScriptSet>
         }
 
         writer.WriteEndArray();
+        if (removes)
+            writer.WriteEndObject();
     }
 
     public override UScriptSet ReadJson(JsonReader reader, Type objectType, UScriptSet existingValue, bool hasExistingValue,

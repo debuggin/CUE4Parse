@@ -11,6 +11,7 @@ namespace CUE4Parse.UE4.Assets.Objects;
 public class UScriptSet
 {
     public readonly List<FPropertyTagType> Properties;
+    public FPropertyTagType?[] ElementsToRemove = []; // the archetype's elements this set removes, written before the elements
 
     public UScriptSet() => Properties = [];
 
@@ -61,9 +62,12 @@ public class UScriptSet
         if (readType != ReadType.RAW)
         {
             var numElementsToRemove = Ar.Read<int>();
+            if (numElementsToRemove < 0)
+                throw new ParserException(Ar, $"Set has {numElementsToRemove} elements to remove");
+            ElementsToRemove = new FPropertyTagType?[numElementsToRemove];
             for (var i = 0; i < numElementsToRemove; i++)
             {
-                FPropertyTagType.ReadPropertyTagType(Ar, innerType, tagData.InnerTypeData, ReadType.ARRAY);
+                ElementsToRemove[i] = FPropertyTagType.ReadPropertyTagType(Ar, innerType, tagData.InnerTypeData, ReadType.ARRAY);
             }
         }
         if (Ar.Game is GAME_AshesOfCreation && Ar is FAoCDBCReader) Ar.Position += 4;
