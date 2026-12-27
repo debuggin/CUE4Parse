@@ -8,6 +8,7 @@ public class HierarchyMusicRandomSequenceContainer : BaseHierarchyMusic
     public readonly AkStinger[] Stingers;
     public readonly AkMusicTransitionRule MusicTransitionRule;
     public readonly AkMusicRanSeqPlaylistItem[] Playlist;
+    public readonly uint NumPlaylistItems;
 
     // CAkBankMgr::StdBankRead<CAkMusicRanSeqCntr>
     public HierarchyMusicRandomSequenceContainer(FWwiseArchive Ar) : base(Ar)
@@ -16,7 +17,7 @@ public class HierarchyMusicRandomSequenceContainer : BaseHierarchyMusic
         Stingers = AkStinger.ReadArray(Ar);
         MusicTransitionRule = new AkMusicTransitionRule(Ar);
 
-        Ar.Read<uint>(); // numPlaylistItems, I assume this is for parent and children together, therefore parent is always 1
+        NumPlaylistItems = Ar.Read<uint>(); // I assume this is for parent and children together, therefore parent is always 1
         const int numPlaylistItems = 1;
         Playlist = Ar.ReadArray(numPlaylistItems, () => new AkMusicRanSeqPlaylistItem(Ar));
     }

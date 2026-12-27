@@ -4,6 +4,7 @@ public class CAkEnvironmentsMgr
 {
     public readonly uint AttenuationId;
     public readonly CAkConversionTable[,]? ConversionTableEntries;
+    public readonly byte[,]? CurveEnabled; // each conversion table's enabled flag
 
     // CAkBankMgr::ProcessEnvSettingsChunk
     public CAkEnvironmentsMgr(FWwiseArchive Ar)
@@ -22,13 +23,15 @@ public class CAkEnvironmentsMgr
         };
 
         var ConversionTable = new CAkConversionTable[maxX, maxY];
+        CurveEnabled = new byte[maxX, maxY];
         for (int i = 0; i < maxX; i++)
         {
             for (int j = 0; j < maxY; j++)
             {
-                Ar.Read<byte>(); // CurveEnabled
+                CurveEnabled[i, j] = Ar.Read<byte>();
                 ConversionTable[i, j] = new CAkConversionTable(Ar);
             }
         }
+        ConversionTableEntries = ConversionTable;
     }
 }

@@ -5,6 +5,7 @@ public readonly struct AkMusicRanSeqPlaylistItem
     public readonly uint SegmentId;
     public readonly uint PlaylistItemId;
     public readonly uint NumChildren;
+    public readonly uint ERSType; // the item's random or sequence type
     public readonly AkMusicRanSeqPlaylistItem[] Children = [];
     public readonly LoopInfo LoopInfo;
     public readonly WeightInfo WeightInfo;
@@ -39,12 +40,12 @@ public readonly struct AkMusicRanSeqPlaylistItem
                 }
                 else
                 {
-                    Ar.Read<uint>(); // eRSType
+                    ERSType = Ar.Read<uint>();
                 }
             }
             else
             {
-                Ar.Read<uint>(); // eRSType
+                ERSType = Ar.Read<uint>();
             }
 
             LoopInfo = new LoopInfo(Ar);

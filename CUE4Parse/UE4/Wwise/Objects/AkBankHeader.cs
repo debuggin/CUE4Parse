@@ -17,6 +17,7 @@ public readonly struct AkBankHeader
     public readonly uint ProjectId;
     public readonly EAkBankTypeEnum SoundBankType;
     public readonly byte[] BankHash = [];
+    public readonly byte[] Padding = []; // the rest of the header section past the fields this version defines
 
     // CAkBankMgr::ProcessBankHeader
     public AkBankHeader(FWwiseArchive Ar, int sectionLength)
@@ -62,7 +63,7 @@ public readonly struct AkBankHeader
         };
 
         if (gapSize > 0)
-            Ar.Position += gapSize;
+            Padding = Ar.ReadBytes(gapSize);
     }
 }
 

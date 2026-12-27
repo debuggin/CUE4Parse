@@ -9,6 +9,7 @@ public class HierarchyMusicTrack : AbstractHierarchy
     public readonly EMusicFlags MusicFlags;
     public readonly AkBankSourceData[] Sources = [];
     public readonly AkTrackSrcInfo[] Playlist = [];
+    public readonly uint NumSubTrack; // written after a non-empty playlist
     public readonly AkClipAutomation[] ClipAutomations = [];
     public readonly BaseHierarchy BaseParams;
     public readonly short Loop;
@@ -53,7 +54,7 @@ public class HierarchyMusicTrack : AbstractHierarchy
             if (numPlaylistItems > 0)
             {
                 Playlist = Ar.ReadArray((int) numPlaylistItems, () => new AkTrackSrcInfo(Ar));
-                Ar.Read<uint>(); // numSubTrack
+                NumSubTrack = Ar.Read<uint>();
             }
         }
 

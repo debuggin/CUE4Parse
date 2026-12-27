@@ -9,6 +9,7 @@ public class HierarchyAttenuation : AbstractHierarchy
     public readonly bool IsConeEnabled;
     public readonly ConeParams? ConeParams;
     public readonly CAkConversionTable[] Curves;
+    public readonly sbyte[] CurvesToUse; // per attenuation curve slot, the index of the curve it uses, or -1
     public readonly AkRtpc[] RTPCs;
 
     // CAkAttenuation::SetInitialValues
@@ -36,7 +37,7 @@ public class HierarchyAttenuation : AbstractHierarchy
             _ => 24
         };
 
-        var curvesToUse = Ar.ReadArray<sbyte>(numCurves);
+        CurvesToUse = Ar.ReadArray<sbyte>(numCurves);
 
         int numCurvesFinal;
         if (Ar.Version <= 36)
