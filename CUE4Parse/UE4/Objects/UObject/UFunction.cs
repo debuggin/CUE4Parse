@@ -10,6 +10,7 @@ public class UFunction : UStruct
     public EFunctionFlags FunctionFlags;
     public FPackageIndex? EventGraphFunction; // UFunction
     public int EventGraphCallOffset;
+    public short RepOffset; // written for net functions; the engine reads it and drops it
     public int SpatialGDKWord; // the int32 some games write after FunctionFlags (Ashes of Creation from SpatialGDKVer 2); the client discards it
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -44,7 +45,7 @@ public class UFunction : UStruct
         // Replication info
         if (FunctionFlags.HasFlag(EFunctionFlags.FUNC_Net))
         {
-            Ar.Read<short>(); // RepOffset
+            RepOffset = Ar.Read<short>();
         }
         
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.MovedFriendlyNameToUFunction && Ar.Game < GAME_UE4_0)
