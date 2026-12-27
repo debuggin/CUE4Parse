@@ -36,6 +36,7 @@ public abstract class FPCGMetadataAttributeBase
     public int ParentAttributeId;
     public FName Name;
     public int AttributeId;
+    public byte[]? DefaultValueUpperBytes; // a Boolean attribute's default value is written as 32 bits: its upper three bytes
 
     public FPCGMetadataAttributeBase(FAssetArchive Ar)
     {
@@ -67,7 +68,7 @@ public abstract class FPCGMetadataAttributeBase
             _ => throw new ParserException($"Unknown EPCGMetadataTypes value {attributeTypeId}")
         };
         if (attributeTypeId == 10)
-            Ar.Position += 3;
+            attribute.DefaultValueUpperBytes = Ar.ReadBytes(3);
         return attribute;
     }
 }
