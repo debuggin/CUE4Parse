@@ -137,6 +137,7 @@ public class FReflectionCaptureData
     public float Brightness;
     [JsonIgnore] public byte[]? FullHDRCapturedData;
     public FPackageIndex? EncodedCaptureData;
+    [JsonIgnore] public byte[]? EncodedHDRCapturedData; // the encoded HDR cubemap, written inline where no texture holds it
 
     public FReflectionCaptureData() { }
 
@@ -158,8 +159,7 @@ public class FReflectionCaptureData
             return;
         }
 
-        //FullHDRCapturedData = Ar.ReadArray<byte>(); // Can also be stripped, but still a byte[]
-        Ar.SkipFixedArray(1); // Skip for now
+        FullHDRCapturedData = Ar.ReadArray<byte>(); // Can also be stripped, but still a byte[]
         if (Ar.Game is GAME_FinalFantasy7Rebirth or GAME_ArenaBreakoutInfinite or GAME_ArenaBreakoutMobile) Ar.Position += 4;
         if (Ar.Game == GAME_HogwartsLegacy)
         {
@@ -174,7 +174,7 @@ public class FReflectionCaptureData
         }
         else
         {
-            Ar.SkipFixedArray(1);
+            EncodedHDRCapturedData = Ar.ReadArray<byte>();
         }
 
         if (Ar.Game is GAME_Valorant or GAME_TamasShadowveil) Ar.SkipFixedArray(1);
