@@ -24,6 +24,7 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
     public FPackageIndex?[]? AssetUserData { get; private set; }
     public byte NumInlinedLODs { get; private set; } // how many of the LODs are inlined in the package rather than streamed
     public byte NumNonOptionalLODs { get; private set; } // how many of the LODs are not optional
+    public FPackageIndex? BodySetup { get; private set; } // the per-poly collision body, written when bEnablePerPolyCollision
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -324,7 +325,7 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
 
         if (Ar.Game >= GAME_UE4_0 && bEnablePerPolyCollision)
         {
-            _ = new FPackageIndex(Ar); // BodySetup
+            BodySetup = new FPackageIndex(Ar);
         }
 
         if (Ar.Game == GAME_OutlastTrials) Ar.Position += 1;
