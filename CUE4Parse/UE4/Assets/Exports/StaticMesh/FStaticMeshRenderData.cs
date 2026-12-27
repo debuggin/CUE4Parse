@@ -20,6 +20,7 @@ public class FStaticMeshRenderData
     public FBoxSphereBounds? Bounds;
     public bool bLODsShareStaticLighting;
     public float[] ScreenSize = [];
+    public byte NumInlinedLODs; // how many of the LODs are inlined in the package rather than streamed
 
     public FStaticMeshRenderData() { }
 
@@ -68,7 +69,7 @@ public class FStaticMeshRenderData
         // Comment this check out to fix.
         if (Ar.Game >= GAME_UE4_23)
         {
-            var numInlinedLODs = Ar.Read<byte>();
+            NumInlinedLODs = Ar.Read<byte>();
         }
 
         if (Ar.Game >= GAME_UE5_0)

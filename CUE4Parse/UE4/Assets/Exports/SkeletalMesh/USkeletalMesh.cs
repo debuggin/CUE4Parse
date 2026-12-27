@@ -22,6 +22,8 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
     public byte NumVertexColorChannels { get; private set; }
     public bool bEnablePerPolyCollision { get; private set; }
     public FPackageIndex?[]? AssetUserData { get; private set; }
+    public byte NumInlinedLODs { get; private set; } // how many of the LODs are inlined in the package rather than streamed
+    public byte NumNonOptionalLODs { get; private set; } // how many of the LODs are not optional
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -225,8 +227,8 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
 
                 if (useNewCookedFormat)
                 {
-                    var numInlinedLODs = Ar.Read<byte>();
-                    var numNonOptionalLODs = Ar.Read<byte>();
+                    NumInlinedLODs = Ar.Read<byte>();
+                    NumNonOptionalLODs = Ar.Read<byte>();
                 }
             }
         }
