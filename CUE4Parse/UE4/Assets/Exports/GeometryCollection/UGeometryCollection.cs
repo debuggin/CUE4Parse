@@ -18,6 +18,7 @@ public class UGeometryCollection : UObject
     public FPackageIndex[] Materials = [];
     public FGeometryCollection? GeometryCollection;
     public FGeometryCollectionRenderData? RenderData;
+    public bool bIsCookedOrCooking;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -29,7 +30,7 @@ public class UGeometryCollection : UObject
 #if DEBUG
         Log.Debug(nameof(UGeometryCollection));
 #endif
-        var bIsCookedOrCooking = FDestructionObjectVersion.Get(Ar) >= FDestructionObjectVersion.Type.GeometryCollectionInDDC && Ar.ReadBoolean();
+        bIsCookedOrCooking = FDestructionObjectVersion.Get(Ar) >= FDestructionObjectVersion.Type.GeometryCollectionInDDC && Ar.ReadBoolean();
         if (FDestructionObjectVersion.Get(Ar) >= FDestructionObjectVersion.Type.GeometryCollectionInDDCAndAsset)
         {
             GeometryCollection = new FGeometryCollection(new FChaosArchive(Ar));
