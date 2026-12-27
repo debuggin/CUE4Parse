@@ -5,6 +5,8 @@ namespace CUE4Parse.UE4.Assets.Exports.StaticMesh;
 
 public class FRawStaticIndexBuffer() : FRawIndexBuffer
 {
+    public bool bShouldExpandTo32Bit; // the cooker's verdict that these 16-bit indices are expanded to 32 bits on load
+
     public FRawStaticIndexBuffer(FArchive Ar) : this()
     {
         if (Ar.Ver < EUnrealEngineObjectUE4Version.SUPPORT_32BIT_STATIC_MESH_INDICES)
@@ -19,7 +21,7 @@ public class FRawStaticIndexBuffer() : FRawIndexBuffer
 
             if (Ar.Versions["RawIndexBuffer.HasShouldExpandTo32Bit"])
             {
-                var bShouldExpandTo32Bit = Ar.ReadBoolean();
+                bShouldExpandTo32Bit = Ar.ReadBoolean();
             }
             
             if (tempAr.Length == 0)
