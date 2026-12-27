@@ -1,11 +1,26 @@
 using System.Text;
 using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Kismet;
+
+// The container literals and container assignments write their element count before the elements and their end token
+// (Unreal's KismetCompilerVMBackend: the count of elements, or of key and value pairs for a map), so the count is given by
+// what follows and is checked against it rather than kept.
+internal static class KismetElementCount
+{
+    public static void Check(FKismetArchive Ar, string expression, int expected, int read)
+    {
+        if (expected != read)
+        {
+            throw new ParserException(Ar, $"{expression} gives {expected} element expressions, {read} were read before its end token");
+        }
+    }
+}
 
 [JsonConverter(typeof(FKismetPropertyPointerConverter))]
 public class FKismetPropertyPointer
@@ -101,6 +116,7 @@ public class EX_ArrayConst : KismetExpression
         InnerProperty = new FKismetPropertyPointer(Ar);
         int numEntries = Ar.Read<int>(); // Number of elements
         Elements = Ar.ReadExpressionArray(EExprToken.EX_EndArrayConst);
+        KismetElementCount.Check(Ar, "EX_ArrayConst", numEntries, Elements.Length);
     }
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer, bool bAddIndex = false)
@@ -839,6 +855,7 @@ public class EX_MapConst : KismetExpression
         ValueProperty = new FKismetPropertyPointer(Ar);
         int numEntries = Ar.Read<int>(); // Number of elements
         Elements = Ar.ReadExpressionArray(EExprToken.EX_EndMapConst);
+        KismetElementCount.Check(Ar, "EX_MapConst", numEntries * 2, Elements.Length);
     }
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer, bool bAddIndex = false)
@@ -1093,6 +1110,7 @@ public class EX_SetConst : KismetExpression
         InnerProperty = new FKismetPropertyPointer(Ar);
         int numEntries = Ar.Read<int>(); // Number of elements
         Elements = Ar.ReadExpressionArray(EExprToken.EX_EndSetConst);
+        KismetElementCount.Check(Ar, "EX_SetConst", numEntries, Elements.Length);
     }
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer, bool bAddIndex = false)
@@ -1116,6 +1134,7 @@ public class EX_SetMap : KismetExpression
         MapProperty = Ar.ReadExpression();
         int numEntries = Ar.Read<int>(); // Number of elements
         Elements = Ar.ReadExpressionArray(EExprToken.EX_EndMap);
+        KismetElementCount.Check(Ar, "EX_SetMap", numEntries * 2, Elements.Length);
     }
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer, bool bAddIndex = false)
@@ -1149,6 +1168,7 @@ public class EX_SetSet : KismetExpression
         SetProperty = Ar.ReadExpression();
         int numEntries = Ar.Read<int>(); // Number of elements
         Elements = Ar.ReadExpressionArray(EExprToken.EX_EndSet);
+        KismetElementCount.Check(Ar, "EX_SetSet", numEntries, Elements.Length);
     }
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer, bool bAddIndex = false)
