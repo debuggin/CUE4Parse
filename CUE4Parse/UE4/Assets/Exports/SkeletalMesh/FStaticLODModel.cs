@@ -42,6 +42,8 @@ public class FStaticLODModel
     public FSkeletalMeshVertexClothBuffer ClothVertexBuffer;
     public FSkeletalMeshHalfEdgeBuffer HalfEdgeBuffer;
     public FSkinWeightProfilesData? SkinWeightProfilesData; // the alternative skin weights each named profile overrides
+    public uint[]? RayTracingGeometryOfflineDataHeader; // the cooked ray tracing geometry's header, six uint32
+    public byte[]? RayTracingData; // the cooked ray tracing geometry that header describes
     public bool SkipLod => Indices?.Buffer == null || Indices.Buffer.Length < 1;
     // Game specific data
     public object? AdditionalBuffer;
@@ -624,8 +626,8 @@ public class FStaticLODModel
         {
             if (Ar.Game >= GAME_UE5_6)
             {
-                Ar.Position += 6 * 4; // FRayTracingGeometryOfflineDataHeader
-                Ar.ReadBulkArray<byte>();
+                RayTracingGeometryOfflineDataHeader = Ar.ReadArray<uint>(6); // FRayTracingGeometryOfflineDataHeader
+                RayTracingData = Ar.ReadBulkArray<byte>();
             }
             else
             {
