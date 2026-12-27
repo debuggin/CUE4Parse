@@ -113,7 +113,14 @@ public struct FMetadataStorage
         {
             FName MetadataName = Ar.ReadFName();
             FName MetadataTypeName = Ar.ReadFName();
-            MetadataMap[MetadataName] = FRigBoolMetadata.Read(Ar);
+            var metadata = FRigBoolMetadata.Read(Ar);
+            // The storage writes each entry's type name before the entry, which writes its type again; the two are checked
+            // to agree rather than the name kept.
+            if (MetadataTypeName.Text != $"ERigMetadataType::{metadata.Type}")
+            {
+                throw new ParserException(Ar, $"Rig metadata {MetadataName.Text} is named type {MetadataTypeName.Text}, its entry says {metadata.Type}");
+            }
+            MetadataMap[MetadataName] = metadata;
         }
     }
 }
