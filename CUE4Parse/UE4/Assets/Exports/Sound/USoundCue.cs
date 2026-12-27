@@ -28,8 +28,10 @@ public class USoundCue : USoundBase
         }
 
         if (Ar.Ver >= EUnrealEngineObjectUE4Version.COOKED_ASSETS_IN_EDITOR_SUPPORT)
-            _ = new FStripDataFlags(Ar);
+            StripFlags = new FStripDataFlags(Ar);
     }
+
+    public FStripDataFlags? StripFlags; // written after the editor data in packages cooked for the editor and later
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer)
     {
