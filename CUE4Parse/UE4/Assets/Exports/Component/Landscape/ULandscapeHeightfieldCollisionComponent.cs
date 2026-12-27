@@ -6,6 +6,9 @@ namespace CUE4Parse.UE4.Assets.Exports.Component.Landscape;
 
 public class ULandscapeHeightfieldCollisionComponent : USceneComponent
 {
+    public bool bCooked;
+    public byte[]? CookedCollisionData; // the cooked Chaos collision: the heightfield, or the mesh component's triangle mesh
+
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
@@ -21,14 +24,14 @@ public class ULandscapeHeightfieldCollisionComponent : USceneComponent
         }
         else
         {
-            var bCooked = Ar.ReadBoolean();
+            bCooked = Ar.ReadBoolean();
             if (bCooked)
             {
                 if (Ar.Game >= GAME_UE4_14)
                     if (Ar.Game == GAME_PlayerUnknownsBattlegrounds)
                         _ = new FByteBulkData(Ar);
                     else
-                        Ar.SkipBulkArrayData(); // CookedCollisionData
+                        CookedCollisionData = Ar.ReadBulkArray<byte>();
                 else
                     Ar.SkipFixedArray(1);
             }
