@@ -14,6 +14,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound
     [JsonConverter(typeof(FStreamedAudioChunkConverter))]
     public class FStreamedAudioChunk
     {
+        public readonly EStreamedAudioChunk Flags;
         public readonly int DataSize;
         public readonly int AudioDataSize;
         public readonly uint SeekOffsetInAudioFrames;
@@ -21,13 +22,13 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound
 
         public FStreamedAudioChunk(FAssetArchive Ar)
         {
-            var flags = Ar.Read<EStreamedAudioChunk>();
+            Flags = Ar.Read<EStreamedAudioChunk>();
 
             BulkData = new FByteBulkData(Ar);
             DataSize = Ar.Read<int>();
             AudioDataSize = Ar.Read<int>();
 
-            if (flags.HasFlag(EStreamedAudioChunk.HasSeekOffset))
+            if (Flags.HasFlag(EStreamedAudioChunk.HasSeekOffset))
             {
                 SeekOffsetInAudioFrames = Ar.Read<uint>();
             }
