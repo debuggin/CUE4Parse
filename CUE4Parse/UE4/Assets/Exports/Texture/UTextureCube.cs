@@ -33,8 +33,8 @@ public class UTextureCube : UTexture
         }
 
         if (Ar.Game < GAME_UE4_0) return; // Nothing left
-        var stripFlags = new FStripDataFlags(Ar);
-        var bCooked = Ar.ReadBoolean();
+        CookedStripFlags = new FStripDataFlags(Ar);
+        bCooked = Ar.ReadBoolean();
 
         if (bCooked)
         {
@@ -49,8 +49,8 @@ public class UTextureCubeArray : UTexture
     {
         base.Deserialize(Ar, validPos);
 
-        var stripFlags = new FStripDataFlags(Ar);
-        var bCooked = Ar.ReadBoolean();
+        CookedStripFlags = new FStripDataFlags(Ar);
+        bCooked = Ar.ReadBoolean();
 
         if (bCooked)
         {

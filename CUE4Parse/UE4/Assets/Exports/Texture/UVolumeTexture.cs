@@ -16,8 +16,8 @@ public class UVolumeTexture : UTexture
 
         AddressMode = GetOrDefault<TextureAddress>(nameof(AddressMode));
 
-        var stripFlags = new FStripDataFlags(Ar);
-        var bCooked = Ar.ReadBoolean();
+        CookedStripFlags = new FStripDataFlags(Ar);
+        bCooked = Ar.ReadBoolean();
 
         if (bCooked)
         {

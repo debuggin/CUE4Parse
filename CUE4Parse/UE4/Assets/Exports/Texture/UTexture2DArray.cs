@@ -21,8 +21,8 @@ public class UTexture2DArray : UTexture
         AddressY = GetOrDefault<TextureAddress>(nameof(AddressY));
         AddressZ = GetOrDefault<TextureAddress>(nameof(AddressZ));
 
-        var stripFlags = new FStripDataFlags(Ar);
-        var bCooked = Ar.ReadBoolean();
+        CookedStripFlags = new FStripDataFlags(Ar);
+        bCooked = Ar.ReadBoolean();
 
         if (bCooked)
         {

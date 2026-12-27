@@ -30,8 +30,8 @@ public class UTexture2D : UTexture
         bForcePVRTC4 = GetOrDefault<bool>(nameof(bForcePVRTC4));
         TextureFileCacheName = GetOrDefault<FName>(nameof(TextureFileCacheName));
 
-        var stripDataFlags = new FStripDataFlags(Ar);
-        var bCooked = Ar.Ver >= EUnrealEngineObjectUE4Version.ADD_COOKED_TO_TEXTURE2D && Ar.ReadBoolean();
+        CookedStripFlags = new FStripDataFlags(Ar);
+        bCooked = Ar.Ver >= EUnrealEngineObjectUE4Version.ADD_COOKED_TO_TEXTURE2D && Ar.ReadBoolean();
         if (Ar.Ver < EUnrealEngineObjectUE4Version.TEXTURE_SOURCE_ART_REFACTOR)
         {
             if (Ar.Ver < EUnrealEngineObjectUE3Version.RENDERING_REFACTOR)

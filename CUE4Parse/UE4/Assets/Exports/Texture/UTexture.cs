@@ -27,6 +27,8 @@ public class UTexture : UUnrealMaterial, IAssetUserData
     public FEditorBulkData? EditorData { get; private set; }
     public FByteBulkData? SourceArt { get; private set; }
     public ETextureCookPlatformTilingSettings CookPlatformTilingSettings { get; private set; }
+    public FStripDataFlags? CookedStripFlags { get; protected set; } // the texture class's own strip flags, before its cooked flag
+    public bool bCooked { get; protected set; } // whether cooked platform data follows
 
     public bool RenderNearestNeighbor => LODGroup == TextureGroup.TEXTUREGROUP_Pixels2D || Filter == TextureFilter.TF_Nearest;
     public bool IsNormalMap => CompressionSettings == TextureCompressionSettings.TC_Normalmap;
