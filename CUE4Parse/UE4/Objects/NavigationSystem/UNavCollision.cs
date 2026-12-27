@@ -9,39 +9,41 @@ public class UNavCollision : Assets.Exports.UObject
 {
     public FFormatContainer? CookedFormatData;
     public FPackageIndex? AreaClass; // UNavArea
+    public int Version; // the nav collision's own version, Initial when no magic precedes it
+    public FGuid Guid; // written zeroed by the engine
+    public bool bCooked; // whether cooked data may follow
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
 
         var startPos = Ar.Position;
-        int version;
         var myMagic = Ar.Read<uint>();
 
         if (myMagic != Consts.Magic)
         {
-            version = Consts.Initial;
+            Version = Consts.Initial;
             Ar.Position = startPos;
         }
         else
         {
-            version = Ar.Read<int>();
+            Version = Ar.Read<int>();
         }
 
-        _ = Ar.Read<FGuid>(); // Zeroed GUID, unused
-        var bCooked = Ar.ReadBoolean();
+        Guid = Ar.Read<FGuid>();
+        bCooked = Ar.ReadBoolean();
 
         var bGatherConvexGeometry = GetOrDefault("bGatherConvexGeometry", true); // the class default is true; a cooked export omits it unless false
         var boxCollision = GetOrDefault<Assets.Objects.FStructFallback[]>("BoxCollision", []);
         var cylinderCollision = GetOrDefault<Assets.Objects.FStructFallback[]>("CylinderCollision", []);
         bool bUseConvexCollisionVer3 = bGatherConvexGeometry || (cylinderCollision.Length == 0 && boxCollision.Length == 0);
         bool bUseConvexCollision = bGatherConvexGeometry || boxCollision.Length > 0 || cylinderCollision.Length > 0;
-        bool bProcessCookedData = version >= Consts.ShapeGeoExport ? bUseConvexCollision : bUseConvexCollisionVer3;
+        bool bProcessCookedData = Version >= Consts.ShapeGeoExport ? bUseConvexCollision : bUseConvexCollisionVer3;
 
         if (bCooked && bProcessCookedData)
             CookedFormatData = new FFormatContainer(Ar);
 
-        if (version >= Consts.AreaClass)
+        if (Version >= Consts.AreaClass)
             AreaClass = new FPackageIndex(Ar);
     }
 
