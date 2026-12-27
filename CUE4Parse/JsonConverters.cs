@@ -1060,6 +1060,30 @@ public class UScriptMapConverter : JsonConverter<UScriptMap>
 {
     public override void WriteJson(JsonWriter writer, UScriptMap value, JsonSerializer serializer)
     {
+        // A map that removes keys from its archetype's map, or replaces it, writes those facts beside its entries;
+        // every other map keeps the plain entry array.
+        var removes = value.KeysToRemove.Length > 0 || value.ReplacesDefaults;
+        if (removes)
+        {
+            writer.WriteStartObject();
+            if (value.ReplacesDefaults)
+            {
+                writer.WritePropertyName("ReplacesDefaults");
+                writer.WriteValue(true);
+            }
+            writer.WritePropertyName("KeysToRemove");
+            writer.WriteStartArray();
+            foreach (var key in value.KeysToRemove)
+            {
+                if (key is StructProperty or null)
+                    serializer.Serialize(writer, key);
+                else
+                    writer.WriteValue(key.ToString().SubstringBefore('(').Trim());
+            }
+            writer.WriteEndArray();
+            writer.WritePropertyName("Entries");
+        }
+
         writer.WriteStartArray();
 
         foreach (var kvp in value.Properties)
@@ -1084,6 +1108,8 @@ public class UScriptMapConverter : JsonConverter<UScriptMap>
         }
 
         writer.WriteEndArray();
+        if (removes)
+            writer.WriteEndObject();
     }
 
     public override UScriptMap ReadJson(JsonReader reader, Type objectType, UScriptMap existingValue, bool hasExistingValue,

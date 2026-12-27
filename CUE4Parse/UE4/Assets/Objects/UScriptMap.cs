@@ -13,6 +13,8 @@ namespace CUE4Parse.UE4.Assets.Objects;
 public class UScriptMap
 {
     public Dictionary<FPropertyTagType, FPropertyTagType?> Properties;
+    public FPropertyTagType?[] KeysToRemove = []; // the archetype's keys this map removes, written before the entries
+    public bool ReplacesDefaults;
 
     public UScriptMap() => Properties = [];
 
@@ -54,9 +56,14 @@ public class UScriptMap
         if (readType != ReadType.RAW)
         {
             var numKeysToRemove = Ar.Read<int>();
+            // Unreal's INDEX_NONE here means the map replaces the archetype's whole map rather than removing keys from it.
+            ReplacesDefaults = numKeysToRemove == -1;
+            if (numKeysToRemove < -1)
+                throw new ParserException(Ar, $"Map has {numKeysToRemove} keys to remove");
+            KeysToRemove = new FPropertyTagType?[Math.Max(numKeysToRemove, 0)];
             for (var i = 0; i < numKeysToRemove; i++)
             {
-                FPropertyTagType.ReadPropertyTagType(Ar, tagData.InnerType, tagData.InnerTypeData, ReadType.MAP);
+                KeysToRemove[i] = FPropertyTagType.ReadPropertyTagType(Ar, tagData.InnerType, tagData.InnerTypeData, ReadType.MAP);
             }
         }
 
