@@ -50,6 +50,7 @@ public class FTexturePlatformData
     public FTexture2DMipMap[] Mips;
     public readonly FVirtualTextureBuiltData? VTData;
     public readonly FSharedImage? CPUCopy;
+    public readonly byte[]? DerivedDataPlaceholder; // the cooked placeholder for the editor's derived data key, after its bUsingDerivedData flag
 
     public FTexturePlatformData()
     {
@@ -70,11 +71,11 @@ public class FTexturePlatformData
         {
             if (Ar.ReadFlag() && Ar.Game != GAME_InfinityNikki) // bUsingDerivedData
                 throw new NotImplementedException("FTexturePlatformData deserialization using derived data is not implemented.");
-            Ar.Position += PlaceholderDerivedDataSize - 1;
+            DerivedDataPlaceholder = Ar.ReadBytes((int) PlaceholderDerivedDataSize - 1);
         }
         else if (Ar is { Game: >= GAME_UE5_0, IsFilterEditorOnly: true } && Ar.Game is not (GAME_UE5_EA_Legacy or GAME_UE5_EA or GAME_TheMatrixAwakens))
         {
-            Ar.Position += PlaceholderDerivedDataSize;
+            DerivedDataPlaceholder = Ar.ReadBytes((int) PlaceholderDerivedDataSize);
         }
 
         if (Ar.Game == GAME_InfinityNikki) Ar.Position += 4;
