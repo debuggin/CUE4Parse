@@ -22,6 +22,8 @@ public class UStaticMesh : UObject
     public FPackageIndex?[] Materials { get; private set; } = []; // UMaterialInterface[]
     public FStaticMaterial[] StaticMaterials { get; private set; } = [];
     public int LODForCollision { get; private set; } = 0;
+    public bool bHasSpeedTreeWind { get; private set; }
+    public byte[]? SpeedTreeWindData { get; private set; } // the SpeedTree wind, then the rest of the export as written (its native StaticMaterials)
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -282,10 +284,10 @@ public class UStaticMesh : UObject
         // (Ar.Ver >= EUnrealEngineObjectUE4Version.SPEEDTREE_STATICMESH), but we check UE version for Materials
         if (Ar.Game >= GAME_UE4_14)
         {
-            var bHasSpeedTreeWind = Ar.ReadBoolean();
+            bHasSpeedTreeWind = Ar.ReadBoolean();
             if (bHasSpeedTreeWind)
             {
-                Ar.Position = validPos;
+                SpeedTreeWindData = Ar.ReadBytes((int) (validPos - Ar.Position));
                 // return;
             }
 
