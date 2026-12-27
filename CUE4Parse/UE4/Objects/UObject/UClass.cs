@@ -46,6 +46,10 @@ public class UClass : UStruct
     /** The int32 some games write after ClassFlags (Ashes of Creation under its SpatialGDKVer custom version); the client discards it */
     public int SpatialGDKWord;
 
+    /** Written by the engine for archive compatibility only: a bool and an FName, always false and None */
+    public bool bDeprecatedForceScriptOrder;
+    public FName Dummy;
+
     private bool _ashesPackage; // AshesOfCreation: read as that game, or carrying its SpatialGDKVer custom version (the 5.3 snapshots read as GAME_UE5_3)
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -65,8 +69,8 @@ public class UClass : UStruct
         ClassGeneratedBy = new FPackageIndex(Ar);
         Interfaces = Ar.ReadArray(() => new FImplementedInterface(Ar));
 
-        _ = Ar.ReadBoolean();
-        _ = Ar.ReadFName();
+        bDeprecatedForceScriptOrder = Ar.ReadBoolean();
+        Dummy = Ar.ReadFName();
 
         if (Ar.Ver >= EUnrealEngineObjectUE4Version.ADD_COOKED_TO_UCLASS)
         {
