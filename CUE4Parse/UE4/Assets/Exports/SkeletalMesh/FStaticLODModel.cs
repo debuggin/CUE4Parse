@@ -44,6 +44,7 @@ public class FStaticLODModel
     public FSkinWeightProfilesData? SkinWeightProfilesData; // the alternative skin weights each named profile overrides
     public uint[]? RayTracingGeometryOfflineDataHeader; // the cooked ray tracing geometry's header, six uint32
     public byte[]? RayTracingData; // the cooked ray tracing geometry that header describes
+    public uint BuffersSize; // the cooker's total size of this LOD's streamed buffers
     public bool SkipLod => Indices?.Buffer == null || Indices.Buffer.Length < 1;
     // Game specific data
     public object? AdditionalBuffer;
@@ -446,7 +447,7 @@ public class FStaticLODModel
             if (Ar.Game is GAME_FragPunk)
                 Ar.Read<int>();
 
-            Ar.Position += 4; //var buffersSize = Ar.Read<uint>();
+            BuffersSize = Ar.Read<uint>();
 
             if (Ar is { Game: >= GAME_UE5_8, IsFilterEditorOnly: true })
             {
