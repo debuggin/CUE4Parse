@@ -6,14 +6,16 @@ namespace CUE4Parse.UE4.Assets.Exports.StaticMesh;
 public class FStaticMeshRayTracingProxy
 {
     public FStaticMeshRayTracingProxyLOD[] LODs;
-    
+    public FStripDataFlags StripFlags;
+    public bool bUsingRenderingLODs; // whether the proxy uses the mesh's own rendering LODs
+
     public FStaticMeshRayTracingProxy(FAssetArchive Ar)
     {
-        var stripFlags = new FStripDataFlags(Ar);
+        StripFlags = new FStripDataFlags(Ar);
 
-        var bUsingRenderingLODs = Ar.ReadBoolean();
+        bUsingRenderingLODs = Ar.ReadBoolean();
 
-        if (!stripFlags.IsAudioVisualDataStripped())
+        if (!StripFlags.IsAudioVisualDataStripped())
         {
             LODs = Ar.ReadArray(() => new FStaticMeshRayTracingProxyLOD(Ar));
         }

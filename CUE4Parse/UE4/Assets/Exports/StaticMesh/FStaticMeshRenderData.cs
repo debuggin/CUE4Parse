@@ -21,6 +21,8 @@ public class FStaticMeshRenderData
     public bool bLODsShareStaticLighting;
     public float[] ScreenSize = [];
     public byte NumInlinedLODs; // how many of the LODs are inlined in the package rather than streamed
+    public bool bHasRayTracingProxy;
+    public FStaticMeshRayTracingProxy? RayTracingProxy; // the separate mesh used for ray tracing
 
     public FStaticMeshRenderData() { }
 
@@ -78,10 +80,10 @@ public class FStaticMeshRenderData
 
             if (Ar.Game >= GAME_UE5_5)
             {
-                var bHasRayTracingProxy = Ar.ReadBoolean();
+                bHasRayTracingProxy = Ar.ReadBoolean();
                 if (bHasRayTracingProxy)
                 {
-                    _ = new FStaticMeshRayTracingProxy(Ar); // RayTracingProxy
+                    RayTracingProxy = new FStaticMeshRayTracingProxy(Ar);
                 }
             }
 
