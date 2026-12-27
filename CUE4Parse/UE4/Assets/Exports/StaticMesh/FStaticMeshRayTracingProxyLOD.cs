@@ -20,6 +20,11 @@ public class FStaticMeshRayTracingProxyLOD
 
     public FByteBulkData StreamableData;
 
+    public uint[]? BuffersMetaData; // the streamed buffers' metadata, eleven words
+    public uint OfflineBVHOffset;
+    public uint OfflineBVHSize;
+    public int[]? RawDataHeader; // the ray tracing geometry's header, six words
+
     public FStaticMeshRayTracingProxyLOD(FAssetArchive Ar)
     {
         bOwnsBuffers = Ar.ReadBoolean();
@@ -66,17 +71,15 @@ public class FStaticMeshRayTracingProxyLOD
     {
         if (bOwnsBuffers)
         {
-            Ar.Position += sizeof(uint); // BuffersSize
-            Ar.Position += 2 * sizeof(uint); // PositionVertexBuffer
-            Ar.Position += 2 * sizeof(uint) + 2 * sizeof(int); // StaticMeshVertexBuffer
-            Ar.Position += 2 * sizeof(uint); // ColorVertexBuffer
-            Ar.Position += 2 * sizeof(int); // IndexBuffer
+            // BuffersSize, PositionVertexBuffer 2, StaticMeshVertexBuffer 4, ColorVertexBuffer 2, IndexBuffer 2
+            BuffersMetaData = Ar.ReadArray<uint>(11);
         }
 
         if (bOwnsRayTracingGeometry)
         {
-            Ar.Position += 2 * sizeof(uint); // OfflineBVHOffset + OfflineBVHSize
-            _ = Ar.ReadArray<int>(6); // RawDataHeader
+            OfflineBVHOffset = Ar.Read<uint>();
+            OfflineBVHSize = Ar.Read<uint>();
+            RawDataHeader = Ar.ReadArray<int>(6);
         }
     }
 }
