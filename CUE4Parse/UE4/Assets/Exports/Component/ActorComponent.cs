@@ -172,7 +172,17 @@ public class UInteractiveFoliageComponent : UStaticMeshComponent;
 public class UInterpToMovementComponent : UMovementComponent;
 public class ULODSyncComponent : UActorComponent;
 public class ULandscapeGizmoRenderComponent : UPrimitiveComponent;
-public class ULandscapeMeshCollisionComponent : ULandscapeHeightfieldCollisionComponent;
+public class ULandscapeMeshCollisionComponent : ULandscapeHeightfieldCollisionComponent
+{
+    public bool bMeshCooked; // the mesh component's own cooked flag; its triangle mesh is in the base's CookedCollisionData
+
+    public override void Deserialize(FAssetArchive Ar, long validPos)
+    {
+        base.Deserialize(Ar, validPos);
+        if (Ar.Ver >= EUnrealEngineObjectUE4Version.ADD_COOKED_TO_LANDSCAPE)
+            bMeshCooked = Ar.ReadBoolean();
+    }
+}
 public class ULandscapeMeshProxyComponent : UStaticMeshComponent;
 public class ULevelInstanceComponent : USceneComponent;
 public class ULightmassPortalComponent : USceneComponent;
