@@ -88,6 +88,8 @@ public abstract class AbstractUePackage : UObject, IPackage
         {
             if (serialSize == 0) return; // Empty Export
             obj.Deserialize(Ar, validPos);
+            if (Ar.Position < validPos)
+                obj.UnreadData = Ar.ReadBytes((int) (validPos - Ar.Position));
 #if DEBUG
             var remaining = validPos - Ar.Position;
             switch (remaining)

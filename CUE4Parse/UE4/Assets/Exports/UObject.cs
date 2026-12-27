@@ -94,6 +94,7 @@ public class UObject : AbstractPropertyHolder
     public EObjectFlags Flags;
     public UStruct? SerializedSparseClassDataStruct;
     public FStructFallback? SerializedSparseClassData;
+    public byte[]? UnreadData; // the export's bytes after its reader stopped, kept as written; null when the reader read them all
     // field for any custom data
     public object? CustomGameData;
 
